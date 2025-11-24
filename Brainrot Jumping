@@ -1,0 +1,161 @@
+-- // Player
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- // Main Screen GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "Brainrot Jumping"  -- renamed
+screenGui.Parent = playerGui
+screenGui.ResetOnSpawn = false
+
+local uiScale = Instance.new("UIScale")
+uiScale.Scale = 1
+uiScale.Parent = screenGui
+
+-- ===============================================
+-- MENU OPEN BUTTON
+-- ===============================================
+
+local menuButton = Instance.new("TextButton")
+menuButton.Size = UDim2.new(0, 50, 0, 50)
+menuButton.Position = UDim2.new(0, 20, 0.5, -25)
+menuButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+menuButton.Text = "🧠"
+menuButton.TextSize = 28
+menuButton.Font = Enum.Font.GothamBold
+menuButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+menuButton.Parent = screenGui
+Instance.new("UICorner", menuButton).CornerRadius = UDim.new(0, 10)
+
+menuButton.MouseEnter:Connect(function()
+    menuButton.BackgroundColor3 = Color3.fromRGB(70, 0, 70)
+end)
+
+menuButton.MouseLeave:Connect(function()
+    menuButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+end)
+
+-- ===============================================
+-- MAIN PANEL (Optimized)
+-- ===============================================
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 320, 0, 250) -- smaller height for only a few buttons
+mainFrame.Position = UDim2.new(0, -350, 0.5, -125)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 0, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 10)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(60, 0, 60)
+title.Text = "Brainrot Jumping" -- updated title
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = mainFrame
+Instance.new("UICorner", title).CornerRadius = UDim.new(0, 10)
+
+-- ===============================================
+-- BUTTON FACTORY
+-- ===============================================
+
+local function createButton(text, color, order)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -20, 0, 45)
+    b.Position = UDim2.new(0, 10, 0, 50 + (order * 50)) -- tighter spacing
+    b.BackgroundColor3 = color
+    b.Text = text
+    b.Font = Enum.Font.GothamBold
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.TextSize = 16
+    b.Parent = mainFrame
+
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+
+    b.MouseEnter:Connect(function()
+        b.BackgroundColor3 = color:lerp(Color3.fromRGB(200, 0, 200), 0.25)
+    end)
+
+    b.MouseLeave:Connect(function()
+        b.BackgroundColor3 = color
+    end)
+
+    return b
+end
+
+-- ===============================================
+-- MENU OPEN/CLOSE
+-- ===============================================
+
+local TweenService = game:GetService("TweenService")
+local menuOpen = false
+
+local function toggleMenu()
+    menuOpen = not menuOpen
+    local goal = {}
+    goal.Position = menuOpen and UDim2.new(0, 50, 0.5, -125) or UDim2.new(0, -350, 0.5, -125)
+    TweenService:Create(mainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quint), goal):Play()
+end
+
+menuButton.MouseButton1Click:Connect(toggleMenu)
+
+-- ===============================================
+-- REBIRTH BUTTON
+-- ===============================================
+
+local rebirthBtn = createButton("Rebirth: OFF", Color3.fromRGB(255, 0, 255), 0)
+local rebirthToggle = false
+
+rebirthBtn.MouseButton1Click:Connect(function()
+    rebirthToggle = not rebirthToggle
+    rebirthBtn.Text = rebirthToggle and "Rebirth: ON" or "Rebirth: OFF"
+end)
+
+task.spawn(function()
+    local rep = game:GetService("ReplicatedStorage"):WaitForChild("Events"):WaitForChild("Rebirth")
+    while task.wait(1) do
+        if rebirthToggle then
+            rep:FireServer()
+        end
+    end
+end)
+
+-- ===============================================
+-- AUTO MONEY (was Auto Reward)
+-- ===============================================
+
+local rewardBtn = createButton("Auto Money: OFF", Color3.fromRGB(170, 0, 255), 1)
+local rewardToggle = false
+
+local runService = game:GetService("RunService")
+
+local function fireReward()
+    local rewardRemote = game:GetService("ReplicatedStorage")
+        :WaitForChild("Remotes")
+        :WaitForChild("Roulette")
+        :WaitForChild("GiveOutReward")
+
+    local args = {{
+        value = 999999999999999,
+        type = "Money",
+        chance = 0.3
+    }}
+
+    rewardRemote:FireServer(unpack(args))
+end
+
+rewardBtn.MouseButton1Click:Connect(function()
+    rewardToggle = not rewardToggle
+    rewardBtn.Text = rewardToggle and "Auto Money: ON" or "Auto Money: OFF"
+end)
+
+-- ===============================================
+-- EGG BUTTONS (Optimized)
+-- ===============================================
+
+local eggs = {
+    {name = "WhitePurpleBlue", price = "200 SX", color = Color3.fromRGB(200, 0, 255)}
